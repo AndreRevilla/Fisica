@@ -1,0 +1,46 @@
+#include <iostream>
+#include <cmath>
+#include <vector>
+
+using namespace std;
+
+int main() {
+    vector<double> x = {0.1, 0.2, 0.3, 0.4, 0.5}; // Distancia (m)
+    vector<double> y = {0.06919,0.06091,0.051446,0.043167,0.034002}; // Energía cinética (J)
+
+    int n = x.size();
+    double sum_x = 0, sum_y = 0, sum_xy = 0, sum_x2 = 0;
+
+    for (int i = 0; i < n; i++) {
+        sum_x += x[i];
+        sum_y += y[i];
+        sum_xy += x[i] * y[i];
+        sum_x2 += x[i] * x[i];
+    }
+
+    // Calcular B y A
+    double B = (n * sum_xy - sum_x * sum_y) / (n * sum_x2 - sum_x * sum_x);
+    double A = (sum_y - B * sum_x) / n;
+
+    // Calcular error estándar del ajuste (s)
+    double s_squared_sum = 0;
+    for (int i = 0; i < n; i++) {
+        double y_fit = A + B * x[i];
+        s_squared_sum += pow(y[i] - y_fit, 2);
+    }
+    double s = sqrt(s_squared_sum / (n - 2));
+
+    // Calcular incertidumbre de B
+    double u_B = s * sqrt(n / (n * sum_x2 - sum_x * sum_x));
+
+    // Calcular incertidumbre de A
+    double u_A = s * sqrt(sum_x2 / (n * sum_x2 - sum_x * sum_x));
+
+    // Mostrar resultados
+    cout.precision(6);
+    cout << "Ecuacion: K = A + B*d\n";
+    cout << "A = " << A << " J ± " << u_A << " J\n";
+    cout << "B = " << B << " J/m ± " << u_B << " J/m\n";
+
+    return 0;
+}
